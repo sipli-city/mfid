@@ -22,3 +22,18 @@ Each treematch element has a number of attributes:
 | `mimetype` | No | The mimetype for the file at path |
 
 treematch elements can be nested, meaning that both the outer and the inner treematch must be satisfied for a "match".
+
+## Example
+
+```xml
+<mime-type type="x-content/video-dvd">
+  <!-- http://en.wikipedia.org/wiki/DVD-Video -->
+  <comment>Video DVD</comment>
+  <treemagic>
+    <treematch path="VIDEO_TS/VIDEO_TS.IFO" type="file" />
+    <treematch path="VIDEO_TS/VIDEO_TS.IFO;1" type="file" />
+    <treematch path="VIDEO_TS.IFO" type="file" />
+    <treematch path="VIDEO_TS.IFO;1" type="file" />
+  </treemagic>
+  </mime-type>
+```
