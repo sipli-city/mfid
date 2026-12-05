@@ -1,6 +1,6 @@
 # MFID
 
-MFID is a tool for multi-file identification.
+MFID performs multi-file identification.
 
 ## Spec
 
