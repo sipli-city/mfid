@@ -4,14 +4,15 @@ package mfid
 
 import "github.com/sipli-city/mfid/internal/mapping"
 
-var TreeSignatures = []mapping.MIMEType{
+var GeneratedSignatures = []mapping.MIMEType{
 	{
 		MIME: "x-content/image-dcf",
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: "dcim",
-				}},
+					Paths: []string{"dcim"}, Type: "directory", MatchCase: false,
+					Executable: false,
+					NonEmpty:   true}},
 			},
 		},
 		Comments: []string{"Digital photos"},
@@ -21,19 +22,21 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: "mpegav/AVSEQ01.DAT",
-				}},
+					Paths: []string{"mpegav", "AVSEQ01.DAT"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}},
 			},
 		},
 		Comments: []string{"Video CD"},
 	},
 	{
-		MIME: "x-content/video-svcd",
+		MIME: "x-content/video-svd",
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: "MPEG2/AVSEQ01.MPG",
-				}},
+					Paths: []string{"MPEG2", "AVSEQ01.MPG"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}},
 			},
 		},
 		Comments: []string{"Super Video CD"},
@@ -43,14 +46,18 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: "VIDEO_TS/VIDEO_TS.IFO",
-				}, {
-					Path: "VIDEO_TS/VIDEO_TS.IFO;1",
-				}, {
-					Path: "VIDEO_TS.IFO",
-				}, {
-					Path: "VIDEO_TS.IFO;1",
-				}},
+					Paths: []string{"VIDEO_TS", "VIDEO_TS.IFO"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}, {
+					Paths: []string{"VIDEO_TS", "VIDEO_TS.IFO;1"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}, {
+					Paths: []string{"VIDEO_TS.IFO"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}, {
+					Paths: []string{"VIDEO_TS.IFO;1"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}},
 			},
 		},
 		Comments: []string{"Video DVD"},
@@ -60,10 +67,12 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: "AUDIO_TS/AUDIO_TS.IFO",
-				}, {
-					Path: "AUDIO_TS/AUDIO_TS.IFO;1",
-				}},
+					Paths: []string{"AUDIO_TS", "AUDIO_TS.IFO"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}, {
+					Paths: []string{"AUDIO_TS", "AUDIO_TS.IFO;1"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}},
 			},
 		},
 		Comments: []string{"Audio DVD"},
@@ -73,10 +82,12 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: "BDAV",
-				}, {
-					Path: "BDMV",
-				}},
+					Paths: []string{"BDAV"}, Type: "directory", MatchCase: false,
+					Executable: false,
+					NonEmpty:   true}, {
+					Paths: []string{"BDMV"}, Type: "directory", MatchCase: false,
+					Executable: false,
+					NonEmpty:   true}},
 			},
 		},
 		Comments: []string{"Blu-ray video disc"},
@@ -86,12 +97,15 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: "HVDVD_TS/HV000I01.IFO",
-				}, {
-					Path: "HVDVD_TS/HV001I01.IFO",
-				}, {
-					Path: "HVDVD_TS/HVA00001.VTI",
-				}},
+					Paths: []string{"HVDVD_TS", "HV000I01.IFO"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}, {
+					Paths: []string{"HVDVD_TS", "HV001I01.IFO"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}, {
+					Paths: []string{"HVDVD_TS", "HVA00001.VTI"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}},
 			},
 		},
 		Comments: []string{"HD DVD video disc"},
@@ -101,10 +115,12 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: ".kobo",
-				}, {
-					Path: "system/com.amazon.ebook.booklet.reader",
-				}},
+					Paths: []string{".kobo"}, Type: "directory", MatchCase: false,
+					Executable: false,
+					NonEmpty:   true}, {
+					Paths: []string{"system", "com.amazon.ebook.booklet.reader"}, MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}},
 			},
 		},
 		Comments: []string{"E-book reader"},
@@ -114,8 +130,9 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: "PICTURES",
-				}},
+					Paths: []string{"PICTURES"}, Type: "directory", MatchCase: true,
+					Executable: false,
+					NonEmpty:   true}},
 			},
 		},
 		Comments: []string{"Picture CD"},
@@ -125,12 +142,15 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: ".ostree",
-				}, {
-					Path: "ostree/repo",
-				}, {
-					Path: "var/lib/flatpak/repo",
-				}},
+					Paths: []string{".ostree"}, Type: "directory", MatchCase: true,
+					Executable: false,
+					NonEmpty:   true}, {
+					Paths: []string{"ostree", "repo"}, Type: "directory", MatchCase: true,
+					Executable: false,
+					NonEmpty:   true}, {
+					Paths: []string{"var", "lib", "flatpak", "repo"}, Type: "directory", MatchCase: true,
+					Executable: false,
+					NonEmpty:   true}},
 			},
 		},
 		Comments: []string{"OSTree software updates"},
@@ -140,12 +160,15 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: ".autorun",
-				}, {
-					Path: "autorun",
-				}, {
-					Path: "autorun.sh",
-				}},
+					Paths: []string{".autorun"}, Type: "file", MatchCase: true,
+					Executable: false,
+					NonEmpty:   false}, {
+					Paths: []string{"autorun"}, Type: "file", MatchCase: true,
+					Executable: false,
+					NonEmpty:   false}, {
+					Paths: []string{"autorun.sh"}, Type: "file", MatchCase: true,
+					Executable: false,
+					NonEmpty:   false}},
 			},
 		},
 		SuperiorClasses: []string{"x-content/software"},
@@ -156,10 +179,12 @@ var TreeSignatures = []mapping.MIMEType{
 		TreeMagic: []mapping.TreeMagic{
 			{
 				TreeMatches: []mapping.TreeMatch{{
-					Path: "autorun.exe",
-				}, {
-					Path: "autorun.inf",
-				}},
+					Paths: []string{"autorun.exe"}, Type: "file", MatchCase: false,
+					Executable: true,
+					NonEmpty:   false}, {
+					Paths: []string{"autorun.inf"}, Type: "file", MatchCase: false,
+					Executable: false,
+					NonEmpty:   false}},
 			},
 		},
 		SuperiorClasses: []string{"x-content/software"},

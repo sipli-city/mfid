@@ -5,6 +5,7 @@ package mfid
 import (
 	"encoding/xml"
 	"os"
+	"strings"
 
 	"github.com/sipli-city/mfid/internal/mapping"
 )
@@ -38,9 +39,20 @@ func (m *MIMEInfo) From(path string) error {
 		}
 		v.SuperiorClasses = sups
 		v.Aliases = aliases
+		for i := range v.TreeMagic {
+			splitPaths(&(v.TreeMagic[i].TreeMatches))
+		}
 		mimes = append(mimes, v)
 	}
-
 	m.MIMEs = mimes
 	return nil
+}
+
+func splitPaths(tm *[]mapping.TreeMatch) {
+	for i := range *tm {
+		(*tm)[i].Paths = strings.Split((*tm)[i].Path, "/")
+		if len((*tm)[i].TreeMatches) > 0 {
+			splitPaths(&(*tm)[i].TreeMatches)
+		}
+	}
 }

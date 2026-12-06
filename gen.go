@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"go/format"
 	"os"
 	"path/filepath"
 	"text/template"
@@ -18,7 +19,7 @@ package mfid
 import "github.com/sipli-city/mfid/internal/mapping"
 
 
-var TreeSignatures = []mapping.MIMEType{
+var GeneratedSignatures = []mapping.MIMEType{
 {{- range . }}
 	{
 		MIME: "{{.MIME}}",
@@ -51,34 +52,24 @@ var TreeSignatures = []mapping.MIMEType{
 []mapping.TreeMatch{
   {{- range . -}}
   {
- 	Path: "{{ .Path }}",
+ 	Paths: []string{ {{- range .Paths }}"{{ . }}",{{- end }} },
+	{{- if .Type -}}
+	Type: "{{ .Type }}",
+	{{- end -}}
+	MatchCase: {{ .MatchCase }},
+	Executable: {{ .Executable }},
+	NonEmpty: {{ .NonEmpty }},
+	{{- if .MIME -}}
+	MIME: "{{ .MIME }}",
+	{{- end -}}
+	{{- if .TreeMatches -}}
+	TreeMatches: {{ template "treematches" .TreeMatches}},
+	{{- end -}}
   },
   {{- end -}}
  }
 {{- end -}}
 `
-
-// {{- define "treematches" -}}
-// []mapping.TreeMatch{
-// 	{{- range . -}}
-// 	{
-// 	Path: "{{ .Path }}"",
-// 	{{- if .Type -}}
-// 	Type: "{{ .Type }}",
-// 	{{ - end -}}
-// 	MatchCase: {{ .MatchCase }},
-// 	Executable: {{ .Executable }},
-// 	NonEmpty: {{ .NonEmpty }},
-// 	{{- if .MIME -}}
-// 	MIME: "hello",
-// 	{{- end -}}
-// 	{{- if .TreeMatches -}}
-// 	TreeMatches: {{ template "treematches" .TreeMatches}}
-// 	{{ - end -}}
-// 	},
-// 	{{- end -}}
-// }
-// {{- end -}}
 
 func main() {
 	mi := &mfid.MIMEInfo{}
@@ -94,13 +85,13 @@ func main() {
 		panic(err)
 	}
 
-	// formatted, err := format.Source(buf.Bytes())
-	// if err != nil {
-	// 	panic(err)
-	// }
+	formatted, err := format.Source(buf.Bytes())
+	if err != nil {
+		panic(err)
+	}
 
 	// Write to the target file
-	if err := os.WriteFile("mimeinfo_gen.go", buf.Bytes(), 0644); err != nil {
+	if err := os.WriteFile("mimeinfo_gen.go", formatted, 0644); err != nil {
 		panic(err)
 	}
 }

@@ -15,11 +15,11 @@ type MIMEType struct {
 	AliasEls  []struct {
 		Alias string `xml:"type,attr"`
 	} `xml:"alias"`
-	Aliases          []string
+	Aliases          []string `xml:-`
 	SuperiorClassEls []struct {
 		SubClassOf string `xml:"type,attr"`
 	} `xml:"sub-class-of"`
-	SuperiorClasses []string
+	SuperiorClasses []string `xml:-`
 	Comments        []string `xml:"comment"`
 	Acronyms        []string `xml:"acronym"`
 }
@@ -31,6 +31,7 @@ type TreeMagic struct {
 
 type TreeMatch struct {
 	Path        string      `xml:"path,attr"`
+	Paths       []string    `xml:-`
 	Type        string      `xml:"type,attr"` // file, directory, link
 	MatchCase   bool        `xml:"match-case,attr"`
 	Executable  bool        `xml:"executable,attr"`
