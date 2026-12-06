@@ -40,12 +40,27 @@ func (m *MIMEInfo) From(path string) error {
 		v.SuperiorClasses = sups
 		v.Aliases = aliases
 		for i := range v.TreeMagic {
+			if v.TreeMagic[i].Priority == 0 {
+				v.TreeMagic[i].Priority = 50
+			}
 			splitPaths(&(v.TreeMagic[i].TreeMatches))
+			v.MaxLen = longestPath(v.MaxLen, v.TreeMagic[i].TreeMatches)
 		}
 		mimes = append(mimes, v)
 	}
 	m.MIMEs = mimes
 	return nil
+}
+
+func longestPath(i int, tm []mapping.TreeMatch) int {
+	longest := i
+	for _, t := range tm {
+		if len(t.Paths) > longest {
+			longest = len(t.Paths)
+		}
+		longest = longestPath(longest, t.TreeMatches)
+	}
+	return longest
 }
 
 func splitPaths(tm *[]mapping.TreeMatch) {

@@ -22,6 +22,7 @@ type MIMEType struct {
 	SuperiorClasses []string `xml:-`
 	Comments        []string `xml:"comment"`
 	Acronyms        []string `xml:"acronym"`
+	MaxLen          int      `xml:-`
 }
 
 type TreeMagic struct {

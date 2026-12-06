@@ -23,6 +23,7 @@ var GeneratedSignatures = []mapping.MIMEType{
 {{- range . }}
 	{
 		MIME: "{{.MIME}}",
+		MaxLen: {{ printf "%d" .MaxLen }},
 		TreeMagic: []mapping.TreeMagic{
 		{{- range .TreeMagic }}
 		{
@@ -73,7 +74,7 @@ var GeneratedSignatures = []mapping.MIMEType{
 
 func main() {
 	mi := &mfid.MIMEInfo{}
-	err := mi.From(filepath.Join("data", "freedesktop.org.xml"))
+	err := mi.From(filepath.Join("signatures", "freedesktop.org.xml"))
 	if err != nil {
 		panic(err)
 	}

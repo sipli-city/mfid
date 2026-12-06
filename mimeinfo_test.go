@@ -7,7 +7,7 @@ import (
 
 func TestLoad(t *testing.T) {
 	mi := &MIMEInfo{}
-	err := mi.From(filepath.Join("data", "freedesktop.org.xml"))
+	err := mi.From(filepath.Join("signatures", "freedesktop.org.xml"))
 	if err != nil {
 		t.Fatal("couldn't parse xml")
 	}
