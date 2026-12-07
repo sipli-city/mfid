@@ -29,8 +29,10 @@ type Match struct {
 }
 
 type Matcher struct {
+	prevDepth  int
 	idBuffer   []Identity
 	pathBuffer []string
+	pending    []Match
 	Matches    []Match
 }
 
@@ -58,24 +60,6 @@ const (
 	NonExecutable
 )
 
-// func containsAny(matches []Match, ids []Identity, mime string) bool {
-// 	for _, id := range ids {
-// 		if contains(matches, id, mime) {
-// 			return true
-// 		}
-// 	}
-// 	return false
-// }
-
-// func contains(matches []Match, id Identity, mime string) bool {
-// 	for _, m := range matches {
-// 		if m.Node.Equals(id) && m.MIME == mime {
-// 			return true
-// 		}
-// 	}
-// 	return false
-// }
-
 func strMatch(a, b string, cas bool) bool {
 	if !cas {
 		return strings.EqualFold(a, b)
@@ -84,6 +68,13 @@ func strMatch(a, b string, cas bool) bool {
 }
 
 func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ, executable exe) {
+	if len(m.pending) > 0 {
+		if depth > m.prevDepth {
+			m.Matches = append(m.Matches, m.pending...)
+		}
+		m.pending = nil
+	}
+	m.prevDepth = depth
 	if len(m.idBuffer) <= depth {
 		m.idBuffer = append(m.idBuffer, id)
 		m.pathBuffer = append(m.pathBuffer, name)
@@ -92,17 +83,6 @@ func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ
 		m.pathBuffer[depth] = name
 	}
 	for _, mime := range GeneratedSignatures {
-		// check to see if this MIME has already matched - this might be redundant
-		// todo: order tree matches by length (so preference for the deepest match)
-		// todo: check and remove
-		// todo: trim MaxLen addition and logic
-		// pids := m.idBuffer[:depth]
-		// if len(pids) > mime.MaxLen {
-		// 	pids = m.idBuffer[depth-mime.MaxLen : depth]
-		// }
-		// if containsAny(m.Matches, pids, mime.MIME) {
-		// 	continue
-		// }
 	galaxy:
 		for _, tm := range mime.TreeMagic {
 		solar:
@@ -117,7 +97,11 @@ func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ
 					}
 					iter--
 					if idx == 0 {
-						m.Matches = append(m.Matches, Match{mime.MIME, m.idBuffer[iter], tm.Priority})
+						if t.NonEmpty {
+							m.pending = append(m.pending, Match{mime.MIME, m.idBuffer[iter], tm.Priority})
+						} else {
+							m.Matches = append(m.Matches, Match{mime.MIME, m.idBuffer[iter], tm.Priority})
+						}
 						continue galaxy
 					}
 				}
