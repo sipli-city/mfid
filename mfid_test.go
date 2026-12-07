@@ -9,7 +9,7 @@ import (
 
 func TestMatch(t *testing.T) {
 	matcher := New()
-	fileSystem := os.DirFS("testdata")
+	fileSystem := os.DirFS("test")
 
 	_ = fs.WalkDir(fileSystem, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {

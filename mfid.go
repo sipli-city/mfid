@@ -1,7 +1,6 @@
 package mfid
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 )
@@ -29,16 +28,9 @@ type Match struct {
 	priority int
 }
 
-type partial struct {
-	magixIdx      int
-	treematchPath []int
-}
-
 type Matcher struct {
 	idBuffer   []Identity
 	pathBuffer []string
-	pathIdx    int
-	partials   []partial
 	Matches    []Match
 }
 
@@ -66,23 +58,23 @@ const (
 	NonExecutable
 )
 
-func containsAny(matches []Match, ids []Identity, mime string) bool {
-	for _, id := range ids {
-		if contains(matches, id, mime) {
-			return true
-		}
-	}
-	return false
-}
+// func containsAny(matches []Match, ids []Identity, mime string) bool {
+// 	for _, id := range ids {
+// 		if contains(matches, id, mime) {
+// 			return true
+// 		}
+// 	}
+// 	return false
+// }
 
-func contains(matches []Match, id Identity, mime string) bool {
-	for _, m := range matches {
-		if m.Node.Equals(id) && m.MIME == mime {
-			return true
-		}
-	}
-	return false
-}
+// func contains(matches []Match, id Identity, mime string) bool {
+// 	for _, m := range matches {
+// 		if m.Node.Equals(id) && m.MIME == mime {
+// 			return true
+// 		}
+// 	}
+// 	return false
+// }
 
 func strMatch(a, b string, cas bool) bool {
 	if !cas {
@@ -102,13 +94,14 @@ func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ
 	for _, mime := range GeneratedSignatures {
 		// check to see if this MIME has already matched - this might be redundant
 		// todo: order tree matches by length (so preference for the deepest match)
-		pids := m.idBuffer[:depth]
-		if len(pids) > mime.MaxLen {
-			pids = m.idBuffer[depth-mime.MaxLen : depth]
-		}
-		if containsAny(m.Matches, pids, mime.MIME) {
-			continue
-		}
+		// todo: check and remove
+		// pids := m.idBuffer[:depth]
+		// if len(pids) > mime.MaxLen {
+		// 	pids = m.idBuffer[depth-mime.MaxLen : depth]
+		// }
+		// if containsAny(m.Matches, pids, mime.MIME) {
+		// 	continue
+		// }
 	galaxy:
 		for _, tm := range mime.TreeMagic {
 		solar:
@@ -117,7 +110,6 @@ func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ
 					continue
 				}
 				iter := depth
-				fmt.Printf("TreePath: %v\nThis Path: %v\nDepth: %d\n", t.Paths, m.pathBuffer[:iter+1], depth)
 				for idx, v := range slices.Backward(t.Paths) {
 					if !strMatch(v, m.pathBuffer[iter], t.MatchCase) {
 						continue solar

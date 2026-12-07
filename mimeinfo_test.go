@@ -11,7 +11,7 @@ func TestLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal("couldn't parse xml")
 	}
-	if len(mi.MIMEs) < 10 {
-		t.Fatalf("expecting at least 10 mimetypes, got %d\n", len(mi.MIMEs))
+	if len(mi.MIMETypes) < 10 {
+		t.Fatalf("expecting at least 10 mimetypes, got %d\n", len(mi.MIMETypes))
 	}
 }

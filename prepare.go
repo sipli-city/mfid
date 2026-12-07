@@ -16,15 +16,12 @@ const mimeinfoTemplate = `// Generated code; DO NOT EDIT.
 
 package mfid
 
-import "github.com/sipli-city/mfid/internal/mapping"
-
-
-var GeneratedSignatures = []mapping.MIMEType{
+var GeneratedSignatures = []MIMEType{
 {{- range . }}
 	{
 		MIME: "{{.MIME}}",
 		MaxLen: {{ printf "%d" .MaxLen }},
-		TreeMagic: []mapping.TreeMagic{
+		TreeMagic: []TreeMagic{
 		{{- range .TreeMagic }}
 		{
 			TreeMatches: {{ template "treematches" .TreeMatches}},
@@ -50,7 +47,7 @@ var GeneratedSignatures = []mapping.MIMEType{
 {{- end}}
 }
 {{- define "treematches" -}}
-[]mapping.TreeMatch{
+[]TreeMatch{
   {{- range . -}}
   {
  	Paths: []string{ {{- range .Paths }}"{{ . }}",{{- end }} },
@@ -82,7 +79,7 @@ func main() {
 	// Execute the template
 	tmpl := template.Must(template.New("mimes").Parse(mimeinfoTemplate))
 	var buf bytes.Buffer
-	if err := tmpl.Execute(&buf, mi.MIMEs); err != nil {
+	if err := tmpl.Execute(&buf, mi.MIMETypes); err != nil {
 		panic(err)
 	}
 
