@@ -23,9 +23,11 @@ func (s StrIdentity) Equals(id Identity) bool {
 }
 
 type Match struct {
-	MIME     string
-	Node     Identity
-	priority int
+	MIME        string
+	Node        Identity
+	priority    int
+	hasChildren bool
+	parent      int
 }
 
 type Matcher struct {
@@ -98,9 +100,9 @@ func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ
 					iter--
 					if idx == 0 {
 						if t.NonEmpty {
-							m.pending = append(m.pending, Match{mime.MIME, m.idBuffer[iter], tm.Priority})
+							m.pending = append(m.pending, Match{MIME: mime.MIME, Node: m.idBuffer[iter], priority: tm.Priority})
 						} else {
-							m.Matches = append(m.Matches, Match{mime.MIME, m.idBuffer[iter], tm.Priority})
+							m.Matches = append(m.Matches, Match{MIME: mime.MIME, Node: m.idBuffer[iter], priority: tm.Priority})
 						}
 						continue galaxy
 					}

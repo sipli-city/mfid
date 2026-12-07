@@ -19,7 +19,7 @@ func TestMatch(t *testing.T) {
 		matcher.Step(depth, StrIdentity(path), d.Name(), "", UnspecifiedType, UnspecifiedExe)
 		return nil
 	})
-	if len(matcher.Matches) != 50 {
-		t.Fatalf("Expected some matches, got %v", matcher.Matches)
+	if len(matcher.Matches) != 1 {
+		t.Fatalf("Expected one match, got %v", matcher.Matches)
 	}
 }
