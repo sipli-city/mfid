@@ -20,7 +20,6 @@ var GeneratedSignatures = []MIMEType{
 {{- range . }}
 	{
 		MIME: "{{.MIME}}",
-		MaxLen: {{ printf "%d" .MaxLen }},
 		TreeMagic: []TreeMagic{
 		{{- range .TreeMagic }}
 		{
@@ -75,20 +74,15 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-
-	// Execute the template
 	tmpl := template.Must(template.New("mimes").Parse(mimeinfoTemplate))
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, mi.MIMETypes); err != nil {
 		panic(err)
 	}
-
 	formatted, err := format.Source(buf.Bytes())
 	if err != nil {
 		panic(err)
 	}
-
-	// Write to the target file
 	if err := os.WriteFile("mimeinfo_gen.go", formatted, 0644); err != nil {
 		panic(err)
 	}

@@ -95,6 +95,7 @@ func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ
 		// check to see if this MIME has already matched - this might be redundant
 		// todo: order tree matches by length (so preference for the deepest match)
 		// todo: check and remove
+		// todo: trim MaxLen addition and logic
 		// pids := m.idBuffer[:depth]
 		// if len(pids) > mime.MaxLen {
 		// 	pids = m.idBuffer[depth-mime.MaxLen : depth]

@@ -27,7 +27,6 @@ type MIMEType struct {
 	SuperiorClasses []string
 	Comments        []string `xml:"comment"`
 	Acronyms        []string `xml:"acronym"`
-	MaxLen          int
 }
 
 type TreeMagic struct {
@@ -76,7 +75,6 @@ func (m *MIMEInfo) From(path string) error {
 				v.TreeMagic[i].Priority = 50
 			}
 			splitPaths(&(v.TreeMagic[i].TreeMatches))
-			v.MaxLen = longestPath(v.MaxLen, v.TreeMagic[i].TreeMatches)
 			recursiveSort(v.TreeMagic[i].TreeMatches)
 		}
 		mimes = append(mimes, v)
@@ -98,17 +96,6 @@ func recursiveSort(tm []TreeMatch) {
 	for _, vv := range tm {
 		recursiveSort(vv.TreeMatches)
 	}
-}
-
-func longestPath(i int, tm []TreeMatch) int {
-	longest := i
-	for _, t := range tm {
-		if len(t.Paths) > longest {
-			longest = len(t.Paths)
-		}
-		longest = longestPath(longest, t.TreeMatches)
-	}
-	return longest
 }
 
 func splitPaths(tm *[]TreeMatch) {

@@ -4,8 +4,7 @@ package mfid
 
 var GeneratedSignatures = []MIMEType{
 	{
-		MIME:   "x-content/image-dcf",
-		MaxLen: 1,
+		MIME: "x-content/image-dcf",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -18,8 +17,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"Digital photos"},
 	},
 	{
-		MIME:   "x-content/video-vcd",
-		MaxLen: 2,
+		MIME: "x-content/video-vcd",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -32,8 +30,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"Video CD"},
 	},
 	{
-		MIME:   "x-content/video-svcd",
-		MaxLen: 2,
+		MIME: "x-content/video-svcd",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -46,8 +43,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"Super Video CD"},
 	},
 	{
-		MIME:   "x-content/video-dvd",
-		MaxLen: 2,
+		MIME: "x-content/video-dvd",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -69,8 +65,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"Video DVD"},
 	},
 	{
-		MIME:   "x-content/audio-dvd",
-		MaxLen: 2,
+		MIME: "x-content/audio-dvd",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -86,8 +81,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"Audio DVD"},
 	},
 	{
-		MIME:   "x-content/video-bluray",
-		MaxLen: 1,
+		MIME: "x-content/video-bluray",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -103,8 +97,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"Blu-ray video disc"},
 	},
 	{
-		MIME:   "x-content/video-hddvd",
-		MaxLen: 2,
+		MIME: "x-content/video-hddvd",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -123,8 +116,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"HD DVD video disc"},
 	},
 	{
-		MIME:   "x-content/ebook-reader",
-		MaxLen: 2,
+		MIME: "x-content/ebook-reader",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -140,8 +132,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"E-book reader"},
 	},
 	{
-		MIME:   "x-content/image-picturecd",
-		MaxLen: 1,
+		MIME: "x-content/image-picturecd",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -154,8 +145,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"Picture CD"},
 	},
 	{
-		MIME:   "x-content/ostree-repository",
-		MaxLen: 4,
+		MIME: "x-content/ostree-repository",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -174,8 +164,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments: []string{"OSTree software updates"},
 	},
 	{
-		MIME:   "x-content/unix-software",
-		MaxLen: 1,
+		MIME: "x-content/unix-software",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
@@ -195,8 +184,7 @@ var GeneratedSignatures = []MIMEType{
 		Comments:        []string{"UNIX software"},
 	},
 	{
-		MIME:   "x-content/win32-software",
-		MaxLen: 1,
+		MIME: "x-content/win32-software",
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
