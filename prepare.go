@@ -5,6 +5,9 @@ package main
 import (
 	"bytes"
 	"go/format"
+	"io"
+	"io/fs"
+	"log"
 	"os"
 	"path/filepath"
 	"text/template"
@@ -50,9 +53,7 @@ var GeneratedSignatures = []MIMEType{
   {{- range . -}}
   {
  	Paths: []string{ {{- range .Paths }}"{{ . }}",{{- end }} },
-	{{- if .Type -}}
-	Type: "{{ .Type }}",
-	{{- end -}}
+	Typ: {{ .Typ }},
 	MatchCase: {{ .MatchCase }},
 	Executable: {{ .Executable }},
 	NonEmpty: {{ .NonEmpty }},
@@ -69,14 +70,42 @@ var GeneratedSignatures = []MIMEType{
 `
 
 func main() {
-	mi := &mfid.MIMEInfo{}
-	err := mi.From(filepath.Join("signatures", "freedesktop.org.xml"))
+	var mimeTypes []mfid.MIMEType
+	// walk the signatures folder
+	// attempt extract sigs from any .xml files
+	fileSystem := os.DirFS("signatures")
+	err := fs.WalkDir(fileSystem, ".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		switch filepath.Ext(path) {
+		case ".xml", ".XML":
+			mi := &mfid.MIMEInfo{}
+			f, err := fileSystem.Open(path)
+			if err != nil {
+				return err
+			}
+			buf, err := io.ReadAll(f)
+			if err != nil {
+				return err
+			}
+			if err := f.Close(); err != nil {
+				return err
+			}
+			if err := mi.From(buf); err != nil {
+				return err
+			}
+			f.Close()
+			mimeTypes = append(mimeTypes, mi.MIMETypes...)
+		}
+		return nil
+	})
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	tmpl := template.Must(template.New("mimes").Parse(mimeinfoTemplate))
 	var buf bytes.Buffer
-	if err := tmpl.Execute(&buf, mi.MIMETypes); err != nil {
+	if err := tmpl.Execute(&buf, mimeTypes); err != nil {
 		panic(err)
 	}
 	formatted, err := format.Source(buf.Bytes())

@@ -8,7 +8,9 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"dcim"}, Type: "directory", MatchCase: false,
+					Paths:      []string{"dcim"},
+					Typ:        2,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   true}},
 				Priority: 50,
@@ -21,7 +23,9 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"mpegav", "AVSEQ01.DAT"}, Type: "file", MatchCase: false,
+					Paths:      []string{"mpegav", "AVSEQ01.DAT"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}},
 				Priority: 50,
@@ -34,7 +38,9 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"MPEG2", "AVSEQ01.MPG"}, Type: "file", MatchCase: false,
+					Paths:      []string{"MPEG2", "AVSEQ01.MPG"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}},
 				Priority: 50,
@@ -47,16 +53,24 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"VIDEO_TS", "VIDEO_TS.IFO"}, Type: "file", MatchCase: false,
+					Paths:      []string{"VIDEO_TS", "VIDEO_TS.IFO"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}, {
-					Paths: []string{"VIDEO_TS", "VIDEO_TS.IFO;1"}, Type: "file", MatchCase: false,
+					Paths:      []string{"VIDEO_TS", "VIDEO_TS.IFO;1"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}, {
-					Paths: []string{"VIDEO_TS.IFO"}, Type: "file", MatchCase: false,
+					Paths:      []string{"VIDEO_TS.IFO"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}, {
-					Paths: []string{"VIDEO_TS.IFO;1"}, Type: "file", MatchCase: false,
+					Paths:      []string{"VIDEO_TS.IFO;1"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}},
 				Priority: 50,
@@ -69,10 +83,14 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"AUDIO_TS", "AUDIO_TS.IFO"}, Type: "file", MatchCase: false,
+					Paths:      []string{"AUDIO_TS", "AUDIO_TS.IFO"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}, {
-					Paths: []string{"AUDIO_TS", "AUDIO_TS.IFO;1"}, Type: "file", MatchCase: false,
+					Paths:      []string{"AUDIO_TS", "AUDIO_TS.IFO;1"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}},
 				Priority: 50,
@@ -85,10 +103,14 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"BDAV"}, Type: "directory", MatchCase: false,
+					Paths:      []string{"BDAV"},
+					Typ:        2,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   true}, {
-					Paths: []string{"BDMV"}, Type: "directory", MatchCase: false,
+					Paths:      []string{"BDMV"},
+					Typ:        2,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   true}},
 				Priority: 50,
@@ -101,13 +123,19 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"HVDVD_TS", "HV000I01.IFO"}, Type: "file", MatchCase: false,
+					Paths:      []string{"HVDVD_TS", "HV000I01.IFO"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}, {
-					Paths: []string{"HVDVD_TS", "HV001I01.IFO"}, Type: "file", MatchCase: false,
+					Paths:      []string{"HVDVD_TS", "HV001I01.IFO"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}, {
-					Paths: []string{"HVDVD_TS", "HVA00001.VTI"}, Type: "file", MatchCase: false,
+					Paths:      []string{"HVDVD_TS", "HVA00001.VTI"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}},
 				Priority: 50,
@@ -120,10 +148,14 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"system", "com.amazon.ebook.booklet.reader"}, MatchCase: false,
+					Paths:      []string{"system", "com.amazon.ebook.booklet.reader"},
+					Typ:        0,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}, {
-					Paths: []string{".kobo"}, Type: "directory", MatchCase: false,
+					Paths:      []string{".kobo"},
+					Typ:        2,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   true}},
 				Priority: 50,
@@ -136,7 +168,9 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"PICTURES"}, Type: "directory", MatchCase: true,
+					Paths:      []string{"PICTURES"},
+					Typ:        2,
+					MatchCase:  true,
 					Executable: false,
 					NonEmpty:   true}},
 				Priority: 50,
@@ -149,13 +183,19 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"var", "lib", "flatpak", "repo"}, Type: "directory", MatchCase: true,
+					Paths:      []string{"var", "lib", "flatpak", "repo"},
+					Typ:        2,
+					MatchCase:  true,
 					Executable: false,
 					NonEmpty:   true}, {
-					Paths: []string{"ostree", "repo"}, Type: "directory", MatchCase: true,
+					Paths:      []string{"ostree", "repo"},
+					Typ:        2,
+					MatchCase:  true,
 					Executable: false,
 					NonEmpty:   true}, {
-					Paths: []string{".ostree"}, Type: "directory", MatchCase: true,
+					Paths:      []string{".ostree"},
+					Typ:        2,
+					MatchCase:  true,
 					Executable: false,
 					NonEmpty:   true}},
 				Priority: 50,
@@ -168,13 +208,19 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{".autorun"}, Type: "file", MatchCase: true,
+					Paths:      []string{".autorun"},
+					Typ:        1,
+					MatchCase:  true,
 					Executable: false,
 					NonEmpty:   false}, {
-					Paths: []string{"autorun"}, Type: "file", MatchCase: true,
+					Paths:      []string{"autorun"},
+					Typ:        1,
+					MatchCase:  true,
 					Executable: false,
 					NonEmpty:   false}, {
-					Paths: []string{"autorun.sh"}, Type: "file", MatchCase: true,
+					Paths:      []string{"autorun.sh"},
+					Typ:        1,
+					MatchCase:  true,
 					Executable: false,
 					NonEmpty:   false}},
 				Priority: 50,
@@ -188,10 +234,14 @@ var GeneratedSignatures = []MIMEType{
 		TreeMagic: []TreeMagic{
 			{
 				TreeMatches: []TreeMatch{{
-					Paths: []string{"autorun.exe"}, Type: "file", MatchCase: false,
+					Paths:      []string{"autorun.exe"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: true,
 					NonEmpty:   false}, {
-					Paths: []string{"autorun.inf"}, Type: "file", MatchCase: false,
+					Paths:      []string{"autorun.inf"},
+					Typ:        1,
+					MatchCase:  false,
 					Executable: false,
 					NonEmpty:   false}},
 				Priority: 50,

@@ -4,7 +4,6 @@ package mfid
 
 import (
 	"encoding/xml"
-	"os"
 	"slices"
 	"strings"
 )
@@ -37,7 +36,8 @@ type TreeMagic struct {
 type TreeMatch struct {
 	Path        string `xml:"path,attr"`
 	Paths       []string
-	Type        string      `xml:"type,attr"` // file, directory, link
+	Type        string `xml:"type,attr"` // file, directory, link
+	Typ         typ
 	MatchCase   bool        `xml:"match-case,attr"`
 	Executable  bool        `xml:"executable,attr"`
 	NonEmpty    bool        `xml:"non-empty,attr"`
@@ -45,13 +45,9 @@ type TreeMatch struct {
 	TreeMatches []TreeMatch `xml:"treematch"`
 }
 
-func (m *MIMEInfo) From(path string) error {
-	buf, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
+func (m *MIMEInfo) From(buf []byte) error {
 	mi := &MIMEInfo{}
-	err = xml.Unmarshal(buf, mi)
+	err := xml.Unmarshal(buf, mi)
 	if err != nil {
 		return err
 	}
@@ -74,7 +70,7 @@ func (m *MIMEInfo) From(path string) error {
 			if v.TreeMagic[i].Priority == 0 {
 				v.TreeMagic[i].Priority = 50
 			}
-			splitPaths(&(v.TreeMagic[i].TreeMatches))
+			processTreeMatches(&(v.TreeMagic[i].TreeMatches))
 			recursiveSort(v.TreeMagic[i].TreeMatches)
 		}
 		mimes = append(mimes, v)
@@ -98,11 +94,21 @@ func recursiveSort(tm []TreeMatch) {
 	}
 }
 
-func splitPaths(tm *[]TreeMatch) {
+func processTreeMatches(tm *[]TreeMatch) {
 	for i := range *tm {
+		if (*tm)[i].Type != "" {
+			switch (*tm)[i].Type {
+			case "file":
+				(*tm)[i].Typ = File
+			case "directory":
+				(*tm)[i].Typ = Directory
+			case "link":
+				(*tm)[i].Typ = Link
+			}
+		}
 		(*tm)[i].Paths = strings.Split((*tm)[i].Path, "/")
 		if len((*tm)[i].TreeMatches) > 0 {
-			splitPaths(&(*tm)[i].TreeMatches)
+			processTreeMatches(&(*tm)[i].TreeMatches)
 		}
 	}
 }

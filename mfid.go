@@ -26,6 +26,7 @@ type Match struct {
 	MIME        string
 	Node        Identity
 	priority    int
+	id          int
 	hasChildren bool
 	parent      int
 }
@@ -35,7 +36,7 @@ type Matcher struct {
 	idBuffer   []Identity
 	pathBuffer []string
 	pending    []Match
-	Matches    []Match
+	matches    []Match
 }
 
 func New() *Matcher {
@@ -72,7 +73,7 @@ func strMatch(a, b string, cas bool) bool {
 func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ, executable exe) {
 	if len(m.pending) > 0 {
 		if depth > m.prevDepth {
-			m.Matches = append(m.Matches, m.pending...)
+			m.matches = append(m.matches, m.pending...)
 		}
 		m.pending = nil
 	}
@@ -84,30 +85,142 @@ func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ
 		m.idBuffer[depth] = id
 		m.pathBuffer[depth] = name
 	}
-	for _, mime := range GeneratedSignatures {
-	galaxy:
-		for _, tm := range mime.TreeMagic {
-		solar:
-			for _, t := range tm.TreeMatches {
-				if len(t.Paths) > depth {
-					continue
+	for _, sig := range GeneratedSignatures {
+		for _, tm := range sig.TreeMagic {
+			m.test(sig.MIME, tm.TreeMatches, 0, depth, tm.Priority, mime, typ, executable)
+		}
+	}
+}
+
+func (m *Matcher) test(mime string, tm []TreeMatch, parent_id int, depth int, priority int, file_mime string, typ typ, executable exe) (bool, int) {
+	var match bool
+	id := parent_id
+	for _, t := range tm {
+		id++
+		if len(t.Paths) <= depth {
+			iter := depth
+			for idx, v := range slices.Backward(t.Paths) {
+				if !strMatch(v, m.pathBuffer[iter], t.MatchCase) {
+					break
 				}
-				iter := depth
-				for idx, v := range slices.Backward(t.Paths) {
-					if !strMatch(v, m.pathBuffer[iter], t.MatchCase) {
-						continue solar
+				iter--
+				if idx == 0 {
+					if typ > UnspecifiedType && t.Typ > UnspecifiedType && typ != t.Typ {
+						break
 					}
-					iter--
-					if idx == 0 {
-						if t.NonEmpty {
-							m.pending = append(m.pending, Match{MIME: mime.MIME, Node: m.idBuffer[iter], priority: tm.Priority})
-						} else {
-							m.Matches = append(m.Matches, Match{MIME: mime.MIME, Node: m.idBuffer[iter], priority: tm.Priority})
-						}
-						continue galaxy
+					if file_mime != "" && t.MIME != "" && file_mime != t.MIME {
+						break
 					}
+					if executable > UnspecifiedExe && (executable == Executable) != t.Executable {
+						break
+					}
+					if t.NonEmpty {
+						m.pending = append(m.pending, Match{MIME: mime, Node: m.idBuffer[iter], priority: priority, id: id, hasChildren: len(t.TreeMatches) > 0, parent: parent_id})
+					} else {
+						m.matches = append(m.matches, Match{MIME: mime, Node: m.idBuffer[iter], priority: priority, id: id, hasChildren: len(t.TreeMatches) > 0, parent: parent_id})
+					}
+					return true, id
 				}
 			}
 		}
+		if len(t.TreeMatches) > 0 {
+			match, id = m.test(mime, t.TreeMatches, id, depth, priority, file_mime, typ, executable)
+			if match {
+				return true, id
+			}
+		}
 	}
+	return false, id
+}
+
+func (m *Matcher) Matches() []Match {
+	if len(m.matches) == 0 {
+		return nil
+	}
+	if len(m.matches) == 1 {
+		if m.matches[0].hasChildren {
+			return nil
+		}
+		return m.matches
+	}
+	ret := make([]Match, 0, len(m.matches))
+	node := m.matches[0].Node
+	var sidx int
+	eidx := 1
+	for _, v := range m.matches[1:] {
+		if !node.Equals(v.Node) {
+			ret = append(ret, winnow(m.matches[sidx:eidx])...)
+			sidx = eidx
+		}
+		eidx++
+	}
+	if eidx > sidx {
+		ret = append(ret, winnow(m.matches[sidx:eidx])...)
+	}
+	return ret
+}
+
+func winnow(m []Match) []Match {
+	if len(m) == 1 {
+		if m[0].hasChildren {
+			return nil
+		}
+		return m
+	}
+	mms := splitMIMES(m)
+	for i, mm := range mms {
+		if !testChain(mm) {
+			mms[i] = nil
+		}
+	}
+	return prioritiseMIMES(mms)
+}
+
+func splitMIMES(m []Match) [][]Match {
+	var mime string
+	var ret [][]Match
+	for _, v := range m {
+		if v.MIME != mime {
+			ret = append(ret, make([]Match, 0, len(m)))
+			mime = v.MIME
+		}
+		ret[len(ret)-1] = append(ret[len(ret)-1], v)
+	}
+	return ret
+}
+
+func testChain(m []Match) bool {
+	ids := make(map[int]struct{})
+	for _, mm := range m {
+		ids[mm.id] = struct{}{}
+	}
+	var terminus bool // a chain must have one member that has no children
+	var noParent int  // a chain can only have one member (the first) whose parent isn't in the map of ids
+	for _, mm := range m {
+		if _, ok := ids[mm.parent]; !ok {
+			noParent++
+		}
+		if !mm.hasChildren {
+			terminus = true
+		}
+	}
+	return (noParent == 1) && terminus
+}
+
+func prioritiseMIMES(m [][]Match) []Match {
+	var priority int
+	for _, mm := range m {
+		if len(mm) > 0 {
+			if mm[0].priority > priority {
+				priority = mm[0].priority
+			}
+		}
+	}
+	var ret []Match
+	for _, mm := range m {
+		if len(mm) > 0 && mm[0].priority == priority {
+			ret = append(ret, mm[0])
+		}
+	}
+	return ret
 }
