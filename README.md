@@ -2,11 +2,44 @@
 
 MFID performs multiple-file identification.
 
-### Specification
+## Usage
 
-MFID implements the "treemagic" part of freedesktop.org's [Shared MIME-info specification](https://specifications.freedesktop.org/shared-mime-info/0.21/ar01s02.html).
+In a terminal:
 
-## Example
+    mf DIR
+
+## Install
+
+MFID requires a go compiler for installation.
+
+If you haven't installed go, you can [follow these instructions](https://go.dev/doc/install).
+
+Make sure to complete the step that puts the go/bin folder into your PATH e.g. with `echo 'export PATH="$PATH:$(go env GOPATH)/bin"' >> ~/.bashrc && source ~/.bashrc`
+
+Then:
+
+    go install github.com/sipli-city/mfid/cmd/mf@latest 
+
+## Custom signatures
+
+MFID can be compiled with custom signatures.
+
+To do this:
+
+    git clone https://github.com/sipli-city/mfid.git // clone this repository
+
+Add your signature to the `/signatures` folder.
+
+Then:
+
+    go generate // regenerate the mimeinfo_gen.go file with your custom signatures
+    go install github.com/sipli-city/mfid/cmd/mf // rebuild MFID 
+
+## Specification
+
+MFID implements the "treemagic" section of freedesktop.org's [Shared MIME-info specification](https://specifications.freedesktop.org/shared-mime-info/0.21/ar01s02.html).
+
+### Example
 
 ```xml
 <mime-type type="x-content/video-dvd">

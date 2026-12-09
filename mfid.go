@@ -24,6 +24,7 @@ func (s StrIdentity) Equals(id Identity) bool {
 
 type Match struct {
 	MIME        string
+	Label       string
 	Node        Identity
 	priority    int
 	id          int
@@ -46,19 +47,19 @@ func New() *Matcher {
 	}
 }
 
-type typ byte
+type Typ byte
 
 const (
-	UnspecifiedType typ = iota
+	UnspecifiedType Typ = iota
 	File
 	Directory
 	Link
 )
 
-type exe byte
+type Exe byte
 
 const (
-	UnspecifiedExe exe = iota
+	UnspecifiedExe Exe = iota
 	Executable
 	NonExecutable
 )
@@ -70,7 +71,7 @@ func strMatch(a, b string, cas bool) bool {
 	return a == b
 }
 
-func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ, executable exe) {
+func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ Typ, executable Exe) {
 	if len(m.pending) > 0 {
 		if depth > m.prevDepth {
 			m.matches = append(m.matches, m.pending...)
@@ -87,12 +88,12 @@ func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ typ
 	}
 	for _, sig := range GeneratedSignatures {
 		for _, tm := range sig.TreeMagic {
-			m.test(sig.MIME, tm.TreeMatches, 0, depth, tm.Priority, mime, typ, executable)
+			m.test(sig.MIME, label(sig), tm.TreeMatches, 0, depth, tm.Priority, mime, typ, executable)
 		}
 	}
 }
 
-func (m *Matcher) test(mime string, tm []TreeMatch, parent_id int, depth int, priority int, file_mime string, typ typ, executable exe) (bool, int) {
+func (m *Matcher) test(mime string, label string, tm []TreeMatch, parent_id int, depth int, priority int, file_mime string, typ Typ, executable Exe) (bool, int) {
 	var match bool
 	id := parent_id
 	for _, t := range tm {
@@ -115,16 +116,16 @@ func (m *Matcher) test(mime string, tm []TreeMatch, parent_id int, depth int, pr
 						break
 					}
 					if t.NonEmpty {
-						m.pending = append(m.pending, Match{MIME: mime, Node: m.idBuffer[iter], priority: priority, id: id, hasChildren: len(t.TreeMatches) > 0, parent: parent_id})
+						m.pending = append(m.pending, Match{MIME: mime, Label: label, Node: m.idBuffer[iter], priority: priority, id: id, hasChildren: len(t.TreeMatches) > 0, parent: parent_id})
 					} else {
-						m.matches = append(m.matches, Match{MIME: mime, Node: m.idBuffer[iter], priority: priority, id: id, hasChildren: len(t.TreeMatches) > 0, parent: parent_id})
+						m.matches = append(m.matches, Match{MIME: mime, Label: label, Node: m.idBuffer[iter], priority: priority, id: id, hasChildren: len(t.TreeMatches) > 0, parent: parent_id})
 					}
 					return true, id
 				}
 			}
 		}
 		if len(t.TreeMatches) > 0 {
-			match, id = m.test(mime, t.TreeMatches, id, depth, priority, file_mime, typ, executable)
+			match, id = m.test(mime, label, t.TreeMatches, id, depth, priority, file_mime, typ, executable)
 			if match {
 				return true, id
 			}
@@ -190,21 +191,30 @@ func splitMIMES(m []Match) [][]Match {
 }
 
 func testChain(m []Match) bool {
-	ids := make(map[int]struct{})
+	ids := make(map[int]int)
 	for _, mm := range m {
-		ids[mm.id] = struct{}{}
-	}
-	var terminus bool // a chain must have one member that has no children
-	var noParent int  // a chain can only have one member (the first) whose parent isn't in the map of ids
-	for _, mm := range m {
-		if _, ok := ids[mm.parent]; !ok {
-			noParent++
+		ids[mm.id] = mm.parent
+		if mm.parent == 0 {
+			ids[mm.id] = -1 // use -1 as beginning b/c 0 is the default value
 		}
+	}
+	for _, mm := range m {
 		if !mm.hasChildren {
-			terminus = true
+			counter := len(ids)
+			p := mm.parent
+			for {
+				if p < 0 { // we've got a terminus (node without children) and we've reached a beginning (node with parent -1)
+					return true
+				}
+				p = ids[p]
+				if counter == 0 {
+					return false
+				}
+				counter--
+			}
 		}
 	}
-	return (noParent == 1) && terminus
+	return false
 }
 
 func prioritiseMIMES(m [][]Match) []Match {

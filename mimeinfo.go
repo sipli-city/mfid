@@ -37,7 +37,7 @@ type TreeMatch struct {
 	Path        string `xml:"path,attr"`
 	Paths       []string
 	Type        string `xml:"type,attr"` // file, directory, link
-	Typ         typ
+	Typ         Typ
 	MatchCase   bool        `xml:"match-case,attr"`
 	Executable  bool        `xml:"executable,attr"`
 	NonEmpty    bool        `xml:"non-empty,attr"`
@@ -111,4 +111,11 @@ func processTreeMatches(tm *[]TreeMatch) {
 			processTreeMatches(&(*tm)[i].TreeMatches)
 		}
 	}
+}
+
+func label(mt MIMEType) string {
+	if len(mt.Comments) < 1 {
+		return ""
+	}
+	return mt.Comments[0]
 }

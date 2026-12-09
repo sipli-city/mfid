@@ -16,6 +16,14 @@ const testSigs string = `
 			<treematch path="Apple" type="directory">
 				<treematch path="Peach" type="directory" />
 			</treematch>
+			<treematch path="Apple" type="directory">
+				<treematch path="Apple/Apricot" type="directory">
+					<treematch path="Orange" type="directory" />
+				</treematch>
+				<treematch path="Peach" type="directory">
+					<treematch path="Orange" type="directory" />
+				</treematch>
+			</treematch>
 		</treemagic>
 	</mime-type>
 </mime-info>
