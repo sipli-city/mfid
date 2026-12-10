@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io/fs"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,7 +42,8 @@ func main() {
 
 	err := filepath.WalkDir(os.Args[1], func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return err
+			log.Println(err)
+			return nil
 		}
 		depth := len(strings.Split(filepath.ToSlash(path), "/")) - 1
 		typ, exe := getTypeExe(d)

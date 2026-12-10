@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+    <mime-type type="x-content/git">
+        <comment>Git repository</comment>
+        <treemagic>
+            <treematch path=".git" type="directory" non-empty="true">
+                <treematch path=".git/objects" type="directory">
+                    <treematch path=".git/refs" type="directory">
+                        <treematch path=".git/HEAD" type="file" />
+                    </treematch>
+                </treematch>
+            </treematch>
+        </treemagic>
+    </mime-type>
+</mime-info>

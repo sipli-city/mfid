@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+    <mime-type type="x-content/bagit">
+        <comment>Bagit bag</comment>
+        <treemagic>
+            <treematch path="bagit.txt" type="file">
+                <treematch path="data" type="directory" non-empty="true" />
+            </treematch>
+        </treemagic>
+    </mime-type>
+</mime-info>

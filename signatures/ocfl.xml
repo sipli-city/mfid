@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+    <mime-type type="x-content/ocfl-storage">
+        <comment>Oxford Common File Layout (OCFL) storage root</comment>
+        <treemagic>
+            <treematch path="0=ocfl_1.0" type="file" />
+            <treematch path="0=ocfl_1.1" type="file" />
+        </treemagic>
+    </mime-type>
+    <mime-type type="x-content/ocfl-object">
+        <comment>Oxford Common File Layout (OCFL) object</comment>
+        <treemagic>
+            <treematch path="0=ocfl_object_1.0" type="file">
+                <treematch path="inventory.json" type="file">
+                    <treematch path="v1" type="directory" />
+                </treematch>
+            </treematch>
+            <treematch path="0=ocfl_object_1.1" type="file">
+                <treematch path="inventory.json" type="file">
+                    <treematch path="v1" type="directory" />
+                </treematch>
+            </treematch>
+        </treemagic>
+    </mime-type>
+</mime-info>

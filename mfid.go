@@ -139,7 +139,7 @@ func (m *Matcher) Matches() []Match {
 		return nil
 	}
 	if len(m.matches) == 1 {
-		if m.matches[0].hasChildren {
+		if m.matches[0].hasChildren || m.matches[0].parent > 0 {
 			return nil
 		}
 		return m.matches
@@ -152,6 +152,7 @@ func (m *Matcher) Matches() []Match {
 		if !node.Equals(v.Node) {
 			ret = append(ret, winnow(m.matches[sidx:eidx])...)
 			sidx = eidx
+			node = v.Node
 		}
 		eidx++
 	}
@@ -163,7 +164,7 @@ func (m *Matcher) Matches() []Match {
 
 func winnow(m []Match) []Match {
 	if len(m) == 1 {
-		if m[0].hasChildren {
+		if m[0].hasChildren || m[0].parent > 0 {
 			return nil
 		}
 		return m
@@ -208,7 +209,7 @@ func testChain(m []Match) bool {
 				}
 				p = ids[p]
 				if counter == 0 {
-					return false
+					break
 				}
 				counter--
 			}

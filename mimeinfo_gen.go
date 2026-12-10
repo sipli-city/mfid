@@ -4,6 +4,26 @@ package mfid
 
 var GeneratedSignatures = []MIMEType{
 	{
+		MIME: "x-content/bagit",
+		TreeMagic: []TreeMagic{
+			{
+				TreeMatches: []TreeMatch{{
+					Paths:      []string{"bagit.txt"},
+					Typ:        1,
+					MatchCase:  false,
+					Executable: false,
+					NonEmpty:   false, TreeMatches: []TreeMatch{{
+						Paths:      []string{"data"},
+						Typ:        2,
+						MatchCase:  false,
+						Executable: false,
+						NonEmpty:   true}}}},
+				Priority: 50,
+			},
+		},
+		Comments: []string{"Bagit bag"},
+	},
+	{
 		MIME: "x-content/image-dcf",
 		TreeMagic: []TreeMagic{
 			{
@@ -249,5 +269,95 @@ var GeneratedSignatures = []MIMEType{
 		},
 		SuperiorClasses: []string{"x-content/software"},
 		Comments:        []string{"Windows software"},
+	},
+	{
+		MIME: "x-content/git",
+		TreeMagic: []TreeMagic{
+			{
+				TreeMatches: []TreeMatch{{
+					Paths:      []string{".git"},
+					Typ:        2,
+					MatchCase:  false,
+					Executable: false,
+					NonEmpty:   true, TreeMatches: []TreeMatch{{
+						Paths:      []string{".git", "objects"},
+						Typ:        2,
+						MatchCase:  false,
+						Executable: false,
+						NonEmpty:   false, TreeMatches: []TreeMatch{{
+							Paths:      []string{".git", "refs"},
+							Typ:        2,
+							MatchCase:  false,
+							Executable: false,
+							NonEmpty:   false, TreeMatches: []TreeMatch{{
+								Paths:      []string{".git", "HEAD"},
+								Typ:        1,
+								MatchCase:  false,
+								Executable: false,
+								NonEmpty:   false}}}}}}}},
+				Priority: 50,
+			},
+		},
+		Comments: []string{"Git repository"},
+	},
+	{
+		MIME: "x-content/ocfl-storage",
+		TreeMagic: []TreeMagic{
+			{
+				TreeMatches: []TreeMatch{{
+					Paths:      []string{"0=ocfl_1.0"},
+					Typ:        1,
+					MatchCase:  false,
+					Executable: false,
+					NonEmpty:   false}, {
+					Paths:      []string{"0=ocfl_1.1"},
+					Typ:        1,
+					MatchCase:  false,
+					Executable: false,
+					NonEmpty:   false}},
+				Priority: 50,
+			},
+		},
+		Comments: []string{"Oxford Common File Layout (OCFL) storage root"},
+	},
+	{
+		MIME: "x-content/ocfl-object",
+		TreeMagic: []TreeMagic{
+			{
+				TreeMatches: []TreeMatch{{
+					Paths:      []string{"0=ocfl_object_1.0"},
+					Typ:        1,
+					MatchCase:  false,
+					Executable: false,
+					NonEmpty:   false, TreeMatches: []TreeMatch{{
+						Paths:      []string{"inventory.json"},
+						Typ:        1,
+						MatchCase:  false,
+						Executable: false,
+						NonEmpty:   false, TreeMatches: []TreeMatch{{
+							Paths:      []string{"v1"},
+							Typ:        2,
+							MatchCase:  false,
+							Executable: false,
+							NonEmpty:   false}}}}}, {
+					Paths:      []string{"0=ocfl_object_1.1"},
+					Typ:        1,
+					MatchCase:  false,
+					Executable: false,
+					NonEmpty:   false, TreeMatches: []TreeMatch{{
+						Paths:      []string{"inventory.json"},
+						Typ:        1,
+						MatchCase:  false,
+						Executable: false,
+						NonEmpty:   false, TreeMatches: []TreeMatch{{
+							Paths:      []string{"v1"},
+							Typ:        2,
+							MatchCase:  false,
+							Executable: false,
+							NonEmpty:   false}}}}}},
+				Priority: 50,
+			},
+		},
+		Comments: []string{"Oxford Common File Layout (OCFL) object"},
 	},
 }
