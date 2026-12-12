@@ -72,6 +72,9 @@ func strMatch(a, b string, cas bool) bool {
 }
 
 func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ Typ, executable Exe) {
+	if depth < 0 || depth > len(m.pathBuffer) { // depth must be positive & must be in increments of one
+		return
+	}
 	if len(m.pending) > 0 {
 		if depth > m.prevDepth {
 			m.matches = append(m.matches, m.pending...)
