@@ -42,6 +42,7 @@ type Matcher struct {
 
 func New() *Matcher {
 	return &Matcher{
+		prevDepth:  -1,
 		idBuffer:   make([]Identity, 0, 5),
 		pathBuffer: make([]string, 0, 5),
 	}
@@ -72,7 +73,7 @@ func strMatch(a, b string, cas bool) bool {
 }
 
 func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ Typ, executable Exe) {
-	if depth < 0 || depth > len(m.pathBuffer) { // depth must be positive & must be in increments of one
+	if depth < 0 || depth > m.prevDepth+1 { // depth must be positive & must be in increments of one
 		return
 	}
 	if len(m.pending) > 0 {
@@ -199,6 +200,9 @@ func testChain(m []Match) bool {
 	for _, mm := range m {
 		ids[mm.id] = mm.parent
 		if mm.parent == 0 {
+			if !mm.hasChildren {
+				return true
+			}
 			ids[mm.id] = -1 // use -1 as beginning b/c 0 is the default value
 		}
 	}

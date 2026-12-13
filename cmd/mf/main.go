@@ -6,7 +6,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/sipli-city/mfid"
 )
@@ -32,26 +31,41 @@ func getTypeExe(d fs.DirEntry) (mfid.Typ, mfid.Exe) {
 	}
 }
 
+func walkDir(m *mfid.Matcher, dir string, depth int) error {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, d := range entries {
+		p := filepath.Join(dir, d.Name())
+		typ, exe := getTypeExe(d)
+		m.Step(depth, mfid.StrIdentity(p), d.Name(), "", typ, exe)
+		if d.IsDir() {
+			if err := walkDir(m, p, depth+1); err != nil {
+				log.Println(err)
+			}
+		}
+	}
+	return nil
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		fmt.Println("Please provide a directory to scan")
 		os.Exit(1)
 	}
-
-	matcher := mfid.New()
-
-	err := filepath.WalkDir(os.Args[1], func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			log.Println(err)
-			return nil
-		}
-		depth := len(strings.Split(filepath.ToSlash(path), "/")) - 1
-		typ, exe := getTypeExe(d)
-		matcher.Step(depth, mfid.StrIdentity(path), d.Name(), "", typ, exe)
-		return nil
-	})
+	root := filepath.Clean(os.Args[1])
+	info, err := os.Stat(root)
 	if err != nil {
-		fmt.Printf("ERROR: %v\n", err)
+		log.Fatal(err)
+	}
+	if !info.IsDir() {
+		log.Fatalf("%s is not a directory", root)
+	}
+	matcher := mfid.New()
+	matcher.Step(0, mfid.StrIdentity(root), info.Name(), "", mfid.Directory, mfid.NonExecutable)
+	if err := walkDir(matcher, root, 1); err != nil {
+		log.Println(err)
 	}
 	res := matcher.Matches()
 	for _, m := range res {
