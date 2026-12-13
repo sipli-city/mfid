@@ -87,6 +87,7 @@ func main() {
 			}
 			buf, err := io.ReadAll(f)
 			if err != nil {
+				f.Close()
 				return err
 			}
 			if err := f.Close(); err != nil {
@@ -95,7 +96,6 @@ func main() {
 			if err := mi.From(buf); err != nil {
 				return err
 			}
-			f.Close()
 			mimeTypes = append(mimeTypes, mi.MIMETypes...)
 		}
 		return nil
