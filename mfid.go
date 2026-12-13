@@ -28,8 +28,10 @@ type Match struct {
 	Node        Identity
 	priority    int
 	id          int
+	magicIdx    int
 	hasChildren bool
 	parent      int
+	ancestors   []Identity
 }
 
 type Matcher struct {
@@ -91,14 +93,13 @@ func (m *Matcher) Step(depth int, id Identity, name string, mime string, typ Typ
 		m.pathBuffer[depth] = name
 	}
 	for _, sig := range GeneratedSignatures {
-		for _, tm := range sig.TreeMagic {
-			m.test(sig.MIME, label(sig), tm.TreeMatches, 0, depth, tm.Priority, mime, typ, executable)
+		for mgc, tm := range sig.TreeMagic {
+			m.test(sig.MIME, label(sig), tm.TreeMatches, mgc, sig.MaxLen, 0, depth, tm.Priority, mime, typ, executable)
 		}
 	}
 }
 
-func (m *Matcher) test(mime string, label string, tm []TreeMatch, parent_id int, depth int, priority int, file_mime string, typ Typ, executable Exe) (bool, int) {
-	var match bool
+func (m *Matcher) test(mime string, label string, tm []TreeMatch, mgc int, maxLen int, parent_id int, depth int, priority int, file_mime string, typ Typ, executable Exe) {
 	id := parent_id
 	for _, t := range tm {
 		id++
@@ -116,26 +117,36 @@ func (m *Matcher) test(mime string, label string, tm []TreeMatch, parent_id int,
 					if file_mime != "" && t.MIME != "" && file_mime != t.MIME {
 						break
 					}
-					if executable > UnspecifiedExe && (executable == Executable) != t.Executable {
-						break
+					if executable > UnspecifiedExe && t.Exe > UnspecifiedExe {
+						if executable != t.Exe {
+							break
+						}
+					}
+					// we have a match
+					match := Match{MIME: mime, Label: label, Node: m.idBuffer[iter], priority: priority, id: id, magicIdx: mgc, hasChildren: len(t.TreeMatches) > 0, parent: parent_id}
+					if len(t.Paths) < maxLen {
+						num := maxLen - len(t.Paths)
+						ancestors := make([]Identity, 0, num)
+						for range num {
+							iter--
+							if iter >= 0 {
+								ancestors = append(ancestors, m.idBuffer[iter])
+							}
+						}
+						match.ancestors = ancestors
 					}
 					if t.NonEmpty {
-						m.pending = append(m.pending, Match{MIME: mime, Label: label, Node: m.idBuffer[iter], priority: priority, id: id, hasChildren: len(t.TreeMatches) > 0, parent: parent_id})
+						m.pending = append(m.pending, match)
 					} else {
-						m.matches = append(m.matches, Match{MIME: mime, Label: label, Node: m.idBuffer[iter], priority: priority, id: id, hasChildren: len(t.TreeMatches) > 0, parent: parent_id})
+						m.matches = append(m.matches, match)
 					}
-					return true, id
 				}
 			}
 		}
 		if len(t.TreeMatches) > 0 {
-			match, id = m.test(mime, label, t.TreeMatches, id, depth, priority, file_mime, typ, executable)
-			if match {
-				return true, id
-			}
+			m.test(mime, label, t.TreeMatches, mgc, maxLen, id, depth, priority, file_mime, typ, executable)
 		}
 	}
-	return false, id
 }
 
 func (m *Matcher) Matches() []Match {
@@ -148,20 +159,32 @@ func (m *Matcher) Matches() []Match {
 		}
 		return m.matches
 	}
-	ret := make([]Match, 0, len(m.matches))
-	node := m.matches[0].Node
-	var sidx int
-	eidx := 1
-	for _, v := range m.matches[1:] {
-		if !node.Equals(v.Node) {
-			ret = append(ret, winnow(m.matches[sidx:eidx])...)
-			sidx = eidx
-			node = v.Node
+	sifted := sift(m.matches)
+	return reduceOverlap(sifted)
+}
+
+func sift(m []Match) []Match {
+	nodeMap := make([][]Match, 0, len(m))
+	for _, v := range m {
+		insIdx := -1
+		for idx := range nodeMap {
+			if v.Node.Equals(nodeMap[idx][0].Node) {
+				insIdx = idx
+				break
+			}
 		}
-		eidx++
+		if insIdx > -1 {
+			nodeMap[insIdx] = append(nodeMap[insIdx], v)
+		} else {
+			nodeMap = append(nodeMap, []Match{v})
+		}
 	}
-	if eidx > sidx {
-		ret = append(ret, winnow(m.matches[sidx:eidx])...)
+	ret := make([]Match, 0, len(m))
+	for _, v := range nodeMap {
+		winnowed := winnow(v)
+		for _, vv := range winnowed {
+			ret = append(ret, vv)
+		}
 	}
 	return ret
 }
@@ -182,15 +205,19 @@ func winnow(m []Match) []Match {
 	return prioritiseMIMES(mms)
 }
 
+type key struct {
+	mime   string
+	mgcIdx int
+}
+
 func splitMIMES(m []Match) [][]Match {
-	var mime string
-	var ret [][]Match
+	mimeMap := make(map[key][]Match)
 	for _, v := range m {
-		if v.MIME != mime {
-			ret = append(ret, make([]Match, 0, len(m)))
-			mime = v.MIME
-		}
-		ret[len(ret)-1] = append(ret[len(ret)-1], v)
+		mimeMap[key{v.MIME, v.magicIdx}] = append(mimeMap[key{v.MIME, v.magicIdx}], v)
+	}
+	ret := make([][]Match, 0, len(mimeMap))
+	for _, v := range mimeMap {
+		ret = append(ret, v)
 	}
 	return ret
 }
@@ -237,7 +264,40 @@ func prioritiseMIMES(m [][]Match) []Match {
 	var ret []Match
 	for _, mm := range m {
 		if len(mm) > 0 && mm[0].priority == priority {
+			// get the shortest ancestors
+			ancestors := mm[0].ancestors
+			for _, mmm := range mm {
+				if len(mmm.ancestors) < len(ancestors) {
+					ancestors = mmm.ancestors
+				}
+			}
+			mm[0].ancestors = ancestors
 			ret = append(ret, mm[0])
+		}
+	}
+	return ret
+}
+
+func reduceOverlap(m []Match) []Match {
+	overlap := make(map[string][]Identity)
+	for _, mm := range m {
+		overlap[mm.MIME] = append(overlap[mm.MIME], mm.Node)
+	}
+	ret := make([]Match, 0, len(m))
+	for _, mm := range m {
+		var ancestorMatch bool
+		oNodes := overlap[mm.MIME]
+	outer:
+		for _, ancestor := range mm.ancestors {
+			for _, on := range oNodes {
+				if ancestor.Equals(on) {
+					ancestorMatch = true
+					break outer
+				}
+			}
+		}
+		if !ancestorMatch {
+			ret = append(ret, mm)
 		}
 	}
 	return ret

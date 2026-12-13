@@ -45,6 +45,7 @@ var GeneratedSignatures = []MIMEType{
 		{{- if .Acronyms}}
 		Acronyms: []string{ {{- range .Acronyms }}"{{ . }}",{{- end }} },
 		{{- end }}
+		MaxLen: {{ .MaxLen }},
 	},
 {{- end}}
 }
@@ -55,7 +56,7 @@ var GeneratedSignatures = []MIMEType{
  	Paths: []string{ {{- range .Paths }}"{{ . }}",{{- end }} },
 	Typ: {{ .Typ }},
 	MatchCase: {{ .MatchCase }},
-	Executable: {{ .Executable }},
+	Exe: {{ .Exe }},
 	NonEmpty: {{ .NonEmpty }},
 	{{- if .MIME -}}
 	MIME: "{{ .MIME }}",

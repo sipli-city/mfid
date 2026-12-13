@@ -4,7 +4,6 @@ package mfid
 
 import (
 	"encoding/xml"
-	"slices"
 	"strings"
 )
 
@@ -26,6 +25,7 @@ type MIMEType struct {
 	SuperiorClasses []string
 	Comments        []string `xml:"comment"`
 	Acronyms        []string `xml:"acronym"`
+	MaxLen          int
 }
 
 type TreeMagic struct {
@@ -38,8 +38,9 @@ type TreeMatch struct {
 	Paths       []string
 	Type        string `xml:"type,attr"` // file, directory, link
 	Typ         Typ
-	MatchCase   bool        `xml:"match-case,attr"`
-	Executable  bool        `xml:"executable,attr"`
+	MatchCase   bool  `xml:"match-case,attr"`
+	Executable  *bool `xml:"executable,attr"`
+	Exe         Exe
 	NonEmpty    bool        `xml:"non-empty,attr"`
 	MIME        string      `xml:"mimetype,attr"`
 	TreeMatches []TreeMatch `xml:"treematch"`
@@ -66,32 +67,36 @@ func (m *MIMEInfo) From(buf []byte) error {
 		}
 		v.SuperiorClasses = sups
 		v.Aliases = aliases
+		var maxLen int
 		for i := range v.TreeMagic {
 			if v.TreeMagic[i].Priority == 0 {
 				v.TreeMagic[i].Priority = 50
 			}
 			processTreeMatches(&(v.TreeMagic[i].TreeMatches))
-			recursiveSort(v.TreeMagic[i].TreeMatches)
+			thisMax := max(v.TreeMagic[i].TreeMatches)
+			if thisMax > maxLen {
+				maxLen = thisMax
+			}
 		}
+		v.MaxLen = maxLen
 		mimes = append(mimes, v)
 	}
 	m.MIMETypes = mimes
 	return nil
 }
 
-func recursiveSort(tm []TreeMatch) {
-	slices.SortFunc(tm, func(a, b TreeMatch) int {
-		if len(a.Paths) == len(b.Paths) {
-			return 0
+func max(tm []TreeMatch) int {
+	var thisMax int
+	for _, t := range tm {
+		if len(t.Paths) > thisMax {
+			thisMax = len(t.Paths)
 		}
-		if len(a.Paths) < len(b.Paths) {
-			return 1
+		childMax := max(t.TreeMatches)
+		if childMax > thisMax {
+			thisMax = childMax
 		}
-		return -1
-	})
-	for _, vv := range tm {
-		recursiveSort(vv.TreeMatches)
 	}
+	return thisMax
 }
 
 func processTreeMatches(tm *[]TreeMatch) {
@@ -104,6 +109,13 @@ func processTreeMatches(tm *[]TreeMatch) {
 				(*tm)[i].Typ = Directory
 			case "link":
 				(*tm)[i].Typ = Link
+			}
+		}
+		if (*tm)[i].Executable != nil {
+			if *(*tm)[i].Executable {
+				(*tm)[i].Exe = Executable
+			} else {
+				(*tm)[i].Exe = NonExecutable
 			}
 		}
 		(*tm)[i].Paths = strings.Split((*tm)[i].Path, "/")

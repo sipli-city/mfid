@@ -12,10 +12,9 @@ import (
 
 func getTypeExe(d fs.DirEntry) (mfid.Typ, mfid.Exe) {
 	mode := d.Type()
-	info, err := d.Info()
 	e := mfid.NonExecutable
-	if err == nil {
-		if info.Mode()&0111 != 0 {
+	if mode.IsRegular() {
+		if info, err := d.Info(); err == nil && info.Mode()&0111 != 0 {
 			e = mfid.Executable
 		}
 	}

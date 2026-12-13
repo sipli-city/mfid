@@ -1,7 +1,6 @@
 package mfid
 
 import (
-	"fmt"
 	"io/fs"
 	"os"
 	"strings"
@@ -17,8 +16,6 @@ func TestMatch(t *testing.T) {
 			return err
 		}
 		depth := len(strings.Split(path, "/")) - 1
-		fmt.Println(depth)
-		fmt.Println(path)
 		matcher.Step(depth, StrIdentity(path), d.Name(), "", UnspecifiedType, UnspecifiedExe)
 		return nil
 	})
